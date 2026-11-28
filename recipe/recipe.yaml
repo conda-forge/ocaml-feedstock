@@ -3,7 +3,7 @@ context:
   min_prev_build: ${{ build_number - 1 if build_number > 0 else 0 }}
   # True while this version's ocaml_<x> packages are unpublished: cross lanes
   # then build the native (and cross) compiler in-lane.
-  bootstrap: ${{ false or build_number == 0 }}
+  bootstrap: ${{ true or build_number == 0 }}
   version: "5.5.2"
   flexdll_version: "0.44"
 
@@ -909,7 +909,7 @@ outputs:
           # downstream ppx build uses them. CONDA_PREFIX is the build env.
           # ----------------------------------------------------------------------
           - script:
-              - if: is_cross_target and unix
+              - if: is_cross_target and unix and not bootstrap
                 then: cd testing && bash ./test-cross-target-compiler-libs.sh ${{ target_triplet }}
                 else: echo "Skipping cross-target compiler-libs test"
             files:
@@ -917,7 +917,7 @@ outputs:
                 - testing/test-cross-target-compiler-libs.sh
             requirements:
               build:
-                - if: is_cross_target and unix
+                - if: is_cross_target and unix and not bootstrap
                   then:
                     - ocaml_${{ cross_target_platform_ }}[version="${{ version }}.*", build_number=">=${{ min_prev_build }}"]
                     - ${{ cc }}_impl_${{ cross_target_platform_ }} ${{ cross_c_compiler_version }}*
