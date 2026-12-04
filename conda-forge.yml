@@ -18,3 +18,5 @@ provider:
   win_arm64: default
 test: all
 upload_on_branch: main
+bot:
+  automerge: true
